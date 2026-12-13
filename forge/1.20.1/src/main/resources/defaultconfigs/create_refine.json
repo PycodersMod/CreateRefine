@@ -1,0 +1,292 @@
+{
+  "_comment": "DRAFT EXAMPLES ONLY. Every numeric value is editable JSON data, not a code constant. Each CR recipe must use a Minecraft item-tag Ingredient. Tag IDs below are extension points that a datapack or compatibility mod must populate.",
+  "schema_version": 1,
+  "recipes": {
+    "create_refine:basic_press_refining": {
+      "success_numeric": [
+        {
+          "stat": "supported_base_stats",
+          "mode": "percent",
+          "value": 0.01,
+          "direction": "beneficial"
+        }
+      ],
+      "success_traits": [],
+      "failure_numeric": [],
+      "failure_traits": [],
+      "probability": {
+        "success_probability": [
+          0.65,
+          [
+            0.05,
+            0.04,
+            0.03,
+            0.02,
+            0.01,
+            -0.01,
+            -0.02,
+            -0.03,
+            -0.04
+          ]
+        ],
+        "failure_probability": [
+          0.1,
+          [
+            0.01,
+            0.015,
+            0.02,
+            0.025
+          ]
+        ],
+        "c": 0.1,
+        "d": 0.1,
+        "max_n": 0
+      },
+      "critical_numeric_multiplier": 1.5,
+      "critical_trait_multiplier": 2,
+      "critical_special_numeric": [],
+      "critical_special_traits": [],
+      "destruction": {
+        "type": "delete"
+      },
+      "description": "Basic pressing refinement. All probabilities and balance values are editable examples.",
+      "priority": 100,
+      "recipe": {
+        "type": "single",
+        "ingredient": {
+          "tag": "create_refine:refinable_equipment"
+        },
+        "routes": [
+          {
+            "adapter": "create:mechanical_press",
+            "recipe_type": "create:pressing"
+          },
+          {
+            "adapter": "handmade:press_hammer"
+          },
+          {
+            "adapter": "cth:press_head"
+          }
+        ]
+      },
+      "fee": [
+        {
+          "type": "durability",
+          "mode": "flat",
+          "value": 5
+        }
+      ]
+    },
+    "create_refine:basic_belt_polishing": {
+      "success_numeric": [
+        {
+          "stat": "melee_damage",
+          "mode": "percent",
+          "value": 0.03,
+          "direction": "beneficial"
+        },
+        {
+          "stat": "mining_speed",
+          "mode": "percent",
+          "value": 0.03,
+          "direction": "beneficial"
+        },
+        {
+          "stat": "other_supported_stats",
+          "mode": "percent",
+          "value": 0.005,
+          "direction": "beneficial"
+        }
+      ],
+      "success_traits": [],
+      "failure_numeric": [],
+      "failure_traits": [],
+      "probability": {
+        "success_probability": [
+          0.6,
+          [
+            0.04,
+            0.035,
+            0.03,
+            0.02,
+            0.01,
+            -0.01,
+            -0.02,
+            -0.03
+          ]
+        ],
+        "failure_probability": [
+          0.1,
+          [
+            0.01,
+            0.015,
+            0.02,
+            0.025
+          ]
+        ],
+        "c": 0.1,
+        "d": 0.1,
+        "max_n": 0
+      },
+      "critical_numeric_multiplier": 1.5,
+      "critical_trait_multiplier": 2,
+      "critical_special_numeric": [],
+      "critical_special_traits": [],
+      "destruction": {
+        "type": "delete"
+      },
+      "description": "Belt polishing refinement. The item-tag input excludes unrelated equipment categories.",
+      "priority": 100,
+      "recipe": {
+        "type": "single",
+        "ingredient": {
+          "tag": "create_refine:melee_weapons_and_tools"
+        },
+        "routes": [
+          {
+            "adapter": "vintageimprovements:belt_grinder",
+            "recipe_type": "vintageimprovements:polishing"
+          },
+          {
+            "adapter": "createmetallurgy:mechanical_belt_grinder",
+            "recipe_type": "createmetallurgy:grinding"
+          },
+          {
+            "adapter": "create:sandpaper_handheld"
+          }
+        ]
+      },
+      "fee": [
+        {
+          "type": "durability",
+          "mode": "flat",
+          "value": 15
+        }
+      ]
+    },
+    "create_refine:compound_forging": {
+      "success_numeric": [
+        {
+          "stat": "melee_damage",
+          "mode": "percent",
+          "value": 0.08,
+          "direction": "beneficial"
+        },
+        {
+          "stat": "mining_speed",
+          "mode": "percent",
+          "value": 0.08,
+          "direction": "beneficial"
+        },
+        {
+          "stat": "other_supported_stats",
+          "mode": "percent",
+          "value": 0.07,
+          "direction": "beneficial"
+        }
+      ],
+      "success_traits": [],
+      "failure_numeric": [],
+      "failure_traits": [],
+      "probability": {
+        "success_probability": [
+          0.55,
+          [
+            0.06,
+            0.05,
+            0.04,
+            0.03,
+            0.02,
+            -0.02,
+            -0.03,
+            -0.04,
+            -0.05
+          ]
+        ],
+        "failure_probability": [
+          0.1,
+          [
+            0.015,
+            0.02,
+            0.025,
+            0.03
+          ]
+        ],
+        "c": 0.1,
+        "d": 0.1,
+        "max_n": 0
+      },
+      "critical_numeric_multiplier": 1.5,
+      "critical_trait_multiplier": 2,
+      "critical_special_numeric": [],
+      "critical_special_traits": [],
+      "destruction": {
+        "type": "delete"
+      },
+      "description": "Seven-step compound forging. Intermediate steps never trigger separate CR settlements.",
+      "priority": 200,
+      "recipe": {
+        "type": "sequenced",
+        "ingredient": {
+          "tag": "create_refine:melee_weapons_and_tools"
+        },
+        "steps": [
+          {
+            "operation": "filling",
+            "fluid": "minecraft:lava",
+            "amount_mb": 100,
+            "machine_routes": [
+              "create:spout",
+              "handmade:infusion_gun",
+              "cth:infusion_head"
+            ]
+          },
+          {
+            "operation": "pressing",
+            "repeat": 3,
+            "machine_routes": [
+              "create:mechanical_press",
+              "handmade:press_hammer",
+              "cth:press_head"
+            ]
+          },
+          {
+            "operation": "filling",
+            "fluid": "minecraft:water",
+            "amount_mb": 1000,
+            "machine_routes": [
+              "create:spout",
+              "handmade:infusion_gun",
+              "cth:infusion_head"
+            ]
+          },
+          {
+            "operation": "polishing",
+            "repeat": 1,
+            "machine_routes": [
+              "vintageimprovements:belt_grinder",
+              "createmetallurgy:mechanical_belt_grinder",
+              "create:sandpaper_handheld"
+            ]
+          },
+          {
+            "operation": "deploying",
+            "item": "minecraft:flint_and_steel",
+            "machine_routes": [
+              "create:deployer",
+              "handmade:pointer",
+              "cth:pointer_head"
+            ]
+          }
+        ]
+      },
+      "fee": [
+        {
+          "type": "durability",
+          "mode": "flat",
+          "value": 35
+        }
+      ]
+    }
+  }
+}
