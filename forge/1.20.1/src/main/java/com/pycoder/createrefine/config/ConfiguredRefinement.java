@@ -8,7 +8,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-public record ConfiguredRefinement(ResourceLocation id, TagKey<Item> inputTag, JsonObject definition,
+public record ConfiguredRefinement(ResourceLocation id, TagKey<Item> inputTag, int priority, JsonObject definition,
                                    RefinementProbabilityConfig probability) {
     public ConfiguredRefinement {
         definition = definition.deepCopy();

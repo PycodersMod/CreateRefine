@@ -50,8 +50,9 @@ public final class RefinementConfigLoader {
                 ResourceLocation recipeId = ResourceLocation.tryParse(id);
                 if (recipeId == null) throw new IllegalArgumentException("配方 ID 格式无效");
                 TagKey<Item> inputTag = readInputTag(definition);
+                int priority = readPriority(definition);
                 RefinementProbabilityConfig probability = RefinementProbabilityConfig.fromRecipe(definition);
-                recipes.put(id, new ConfiguredRefinement(recipeId, inputTag, definition, probability));
+                recipes.put(id, new ConfiguredRefinement(recipeId, inputTag, priority, definition, probability));
             } catch (RuntimeException exception) {
                 diagnostics.add(id + ": " + exception.getMessage() + "，已跳过");
             }
@@ -75,6 +76,20 @@ public final class RefinementConfigLoader {
         ResourceLocation tagId = ResourceLocation.tryParse(tagElement.getAsString());
         if (tagId == null) throw new IllegalArgumentException("物品标签 ID 格式无效");
         return TagKey.create(Registries.ITEM, tagId);
+    }
+
+    private static int readPriority(JsonObject definition) {
+        JsonElement priority = definition.get("priority");
+        if (priority == null) return 0;
+        if (!priority.isJsonPrimitive() || !priority.getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("priority 必须是整数");
+        }
+        double number = priority.getAsDouble();
+        if (!Double.isFinite(number) || number != Math.rint(number)
+                || number < Integer.MIN_VALUE || number > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("priority 必须是有效整数");
+        }
+        return (int) number;
     }
 
     private static int readSchemaVersion(JsonObject root) throws IOException {
