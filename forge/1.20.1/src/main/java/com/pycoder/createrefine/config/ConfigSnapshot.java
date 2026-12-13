@@ -1,5 +1,6 @@
 package com.pycoder.createrefine.config;
 
+import com.pycoder.createrefine.adapter.RefinementPreflight;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Comparator;
@@ -24,6 +25,14 @@ public record ConfigSnapshot(int schemaVersion, Map<String, ConfiguredRefinement
                 .filter(refinement -> refinement.matchesInput(stack))
                 .sorted(Comparator.comparingInt(ConfiguredRefinement::priority).reversed()
                         .thenComparing(refinement -> refinement.id().toString()))
+                .toList();
+    }
+
+    /** Returns tag matches together with fail-closed adapter validation for all configured effects. */
+    public List<RefinementPreflight.Candidate> preflightMatchingInput(ItemStack stack) {
+        return matchingInput(stack).stream()
+                .map(refinement -> new RefinementPreflight.Candidate(refinement,
+                        RefinementPreflight.inspect(stack, refinement.definition())))
                 .toList();
     }
 }
