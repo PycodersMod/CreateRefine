@@ -11,8 +11,8 @@
 
 ## Stages
 
-1. Project bootstrap and the pure probability outcome core. **Started:** Forge project metadata, default config copy, curve model, and outcome policy exist.
-2. Config parser, schema diagnostics, reload/sync, per-recipe NBT history, and `max_n` lifecycle.
+1. Project bootstrap and the pure probability outcome core. **Implemented in source:** Forge project metadata, default config copy, curve model, and outcome policy exist. Runtime acceptance remains pending.
+2. Config parser, schema diagnostics, reload, per-recipe NBT history, and `max_n` lifecycle. **Runtime foundation implemented:** typed config loading, per-recipe diagnostics, last-known-good reload behavior, and history helpers exist. The machine transaction is not wired yet, so `max_n` lifecycle is not active in gameplay.
 3. Tag-based recipe indexing and preflight equipment-adapter validation; reject unsupported stats before fee, random rolls, or history mutation.
 4. Create mechanical-press processing, output application, fees, and item-stack history.
 5. Belt sanding/sandpaper and seven-step sequenced refining; retain optional Hand Made manual route without a CTH dependency.
@@ -21,6 +21,6 @@
 ## Constraints and open implementation work
 
 - Do not broaden firearm recipes to sword tags; distinct tags remain the matching boundary.
-- Existing CR example JSON is illustrative tuning only; adjust its schema to the selected tuple representation and remove the obsolete probability-mode field before wiring it into runtime.
+- CR example JSON is illustrative tuning only. It uses `(initial, changes)` tuples; arrays infer discrete changes and formula strings infer continuous changes. An empty array means a fixed probability.
 - No implementation or runtime acceptance is complete until the real Create machines process real equipment NBT.
-- The GitHub repository does not exist yet and this environment has no authenticated `gh` session; this checkout is local-only until repository creation/push is available.
+- The public GitHub repository `PycodersMod/CreateRefine` exists. Bootstrap is on `codex/forge-1.20.1-bootstrap`; the probability runtime work is being prepared on `codex/forge-1.20.1-probability-runtime`.

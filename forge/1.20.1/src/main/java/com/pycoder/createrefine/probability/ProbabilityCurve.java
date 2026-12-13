@@ -10,8 +10,8 @@ public record ProbabilityCurve(double initial, List<Double> changes, String form
         if (!Double.isFinite(initial) || initial < 0.0 || initial > 1.0) {
             throw new IllegalArgumentException("初始概率必须是 [0,1] 内的有限浮点数");
         }
-        if (changes.isEmpty() == formula.isEmpty()) {
-            throw new IllegalArgumentException("变化内容必须且只能是函数表达式或非空数组");
+        if (!formula.isEmpty() && !changes.isEmpty()) {
+            throw new IllegalArgumentException("变化内容只能是函数表达式或离散数组，不能同时指定");
         }
         if (changes.stream().anyMatch(value -> value == null || !Double.isFinite(value))) {
             throw new IllegalArgumentException("概率变化数组必须只包含有限数值");
