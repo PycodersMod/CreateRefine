@@ -5,6 +5,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.pycoder.createrefine.probability.RefinementProbabilityConfig;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -43,13 +47,34 @@ public final class RefinementConfigLoader {
             }
             JsonObject definition = entry.getValue().getAsJsonObject();
             try {
+                ResourceLocation recipeId = ResourceLocation.tryParse(id);
+                if (recipeId == null) throw new IllegalArgumentException("配方 ID 格式无效");
+                TagKey<Item> inputTag = readInputTag(definition);
                 RefinementProbabilityConfig probability = RefinementProbabilityConfig.fromRecipe(definition);
-                recipes.put(id, new ConfiguredRefinement(id, definition, probability));
+                recipes.put(id, new ConfiguredRefinement(recipeId, inputTag, definition, probability));
             } catch (RuntimeException exception) {
                 diagnostics.add(id + ": " + exception.getMessage() + "，已跳过");
             }
         }
         return new ConfigSnapshot(schemaVersion, recipes, diagnostics);
+    }
+
+    private static TagKey<Item> readInputTag(JsonObject definition) {
+        JsonElement recipe = definition.get("recipe");
+        if (recipe == null || !recipe.isJsonObject()) {
+            throw new IllegalArgumentException("缺少 recipe 对象");
+        }
+        JsonElement ingredient = recipe.getAsJsonObject().get("ingredient");
+        if (ingredient == null || !ingredient.isJsonObject()) {
+            throw new IllegalArgumentException("recipe.ingredient 必须是对象");
+        }
+        JsonElement tagElement = ingredient.getAsJsonObject().get("tag");
+        if (tagElement == null || !tagElement.isJsonPrimitive() || !tagElement.getAsJsonPrimitive().isString()) {
+            throw new IllegalArgumentException("recipe.ingredient.tag 必须是物品标签 ID");
+        }
+        ResourceLocation tagId = ResourceLocation.tryParse(tagElement.getAsString());
+        if (tagId == null) throw new IllegalArgumentException("物品标签 ID 格式无效");
+        return TagKey.create(Registries.ITEM, tagId);
     }
 
     private static int readSchemaVersion(JsonObject root) throws IOException {

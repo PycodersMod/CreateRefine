@@ -13,7 +13,7 @@
 
 1. Project bootstrap and the pure probability outcome core. **Implemented in source:** Forge project metadata, default config copy, curve model, and outcome policy exist. Runtime acceptance remains pending.
 2. Config parser, schema diagnostics, reload, per-recipe NBT history, and `max_n` lifecycle. **Runtime foundation implemented:** typed config loading, per-recipe diagnostics, last-known-good reload behavior, and history helpers exist. The machine transaction is not wired yet, so `max_n` lifecycle is not active in gameplay.
-3. Tag-based recipe indexing and preflight equipment-adapter validation; reject unsupported stats before fee, random rolls, or history mutation.
+3. Tag-based recipe indexing and preflight equipment-adapter validation; reject unsupported stats before fee, random rolls, or history mutation. **Partial source work:** config definitions now require a syntactically valid item-tag input and expose a tag matcher; the machine index and stat adapter preflight remain open.
 4. Create mechanical-press processing, output application, fees, and item-stack history.
 5. Belt sanding/sandpaper and seven-step sequenced refining; retain optional Hand Made manual route without a CTH dependency.
 6. Recipe/JEI presentation, diagnostics, documentation, then separately authorized build and in-game acceptance.

@@ -2,8 +2,13 @@ package com.pycoder.createrefine.config;
 
 import com.google.gson.JsonObject;
 import com.pycoder.createrefine.probability.RefinementProbabilityConfig;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
-public record ConfiguredRefinement(String id, JsonObject definition,
+public record ConfiguredRefinement(ResourceLocation id, TagKey<Item> inputTag, JsonObject definition,
                                    RefinementProbabilityConfig probability) {
     public ConfiguredRefinement {
         definition = definition.deepCopy();
@@ -12,5 +17,9 @@ public record ConfiguredRefinement(String id, JsonObject definition,
     @Override
     public JsonObject definition() {
         return definition.deepCopy();
+    }
+
+    public boolean matchesInput(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(inputTag);
     }
 }
