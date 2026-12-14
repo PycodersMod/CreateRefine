@@ -52,7 +52,7 @@ public final class RefinementAttemptService {
             var probability = refinement.probability();
             RefinementOutcome outcome = RefinementOutcomePolicy.roll(
                     probability.success(), probability.failure(), misses, probability.maxMisses(),
-                    probability.criticalChance(), probability.destructionChance(), random);
+                    probability.criticalChance(), random);
             return new Evaluation(Optional.of(refinement), Optional.of(outcome), Optional.of(inputSnapshot),
                     misses, List.of());
         }
