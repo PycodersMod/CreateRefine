@@ -4,7 +4,7 @@
   "package": "com.pycoder.createrefine.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "create_refine.refmap.json",
-  "mixins": [],
+  "mixins": ["MechanicalPressRefinementMixin"],
   "client": [],
   "injectors": { "defaultRequire": 1 }
 }

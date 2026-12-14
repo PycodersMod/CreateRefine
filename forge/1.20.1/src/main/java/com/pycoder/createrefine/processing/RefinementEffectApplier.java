@@ -52,7 +52,7 @@ public final class RefinementEffectApplier {
             }
             RefinementFeePolicy.apply(workingCopy, definition);
         } catch (RuntimeException exception) {
-            return Result.rejected("装备适配器应用效果失败: " + exception.getMessage());
+            return Result.rejected("加工结果应用失败: " + exception.getMessage());
         }
         return Result.applied(workingCopy, outcome);
     }

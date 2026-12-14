@@ -22,6 +22,12 @@ public final class RefinementAttemptService {
      * adapter checks complete before the random source is consumed.
      */
     public static Evaluation evaluate(ConfigSnapshot config, ItemStack input, RandomGenerator random) {
+        return evaluateForRoute(config, input, random, null);
+    }
+
+    /** Evaluates only recipes that explicitly declare the requested single-step machine route. */
+    public static Evaluation evaluateForRoute(ConfigSnapshot config, ItemStack input,
+                                               RandomGenerator random, String adapterId) {
         if (config == null) return Evaluation.rejected(List.of("CR 配置快照为空"));
         if (input == null || input.isEmpty()) return Evaluation.rejected(List.of("输入装备为空"));
         if (random == null) return Evaluation.rejected(List.of("随机源为空"));
@@ -31,7 +37,10 @@ public final class RefinementAttemptService {
         if (candidates.isEmpty()) return Evaluation.rejected(List.of("没有标签匹配的 CR 配方"));
 
         ArrayList<String> rejectedCandidates = new ArrayList<>();
+        boolean routeMatched = false;
         for (RefinementPreflight.Candidate candidate : candidates) {
+            if (adapterId != null && !candidate.refinement().supportsSingleRoute(adapterId)) continue;
+            routeMatched = true;
             if (!candidate.preflight().ready()) {
                 candidate.preflight().issues().forEach(issue ->
                         rejectedCandidates.add(candidate.refinement().id() + ": " + issue));
@@ -48,7 +57,8 @@ public final class RefinementAttemptService {
                     misses, List.of());
         }
         return Evaluation.rejected(rejectedCandidates.isEmpty()
-                ? List.of("没有可用的装备适配器") : rejectedCandidates);
+                ? List.of(routeMatched ? "没有可用的装备适配器" : "没有声明该加工设备路由的 CR 配方")
+                : rejectedCandidates);
     }
 
     /** Call only after the machine has successfully committed the complete result and cost transaction. */
