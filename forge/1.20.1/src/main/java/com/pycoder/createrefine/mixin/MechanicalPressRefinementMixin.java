@@ -4,6 +4,7 @@ import com.pycoder.createrefine.CreateRefine;
 import com.pycoder.createrefine.processing.RefinementAttemptService;
 import com.pycoder.createrefine.processing.RefinementEffectApplier;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import net.minecraft.core.BlockPos;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -41,7 +42,7 @@ public abstract class MechanicalPressRefinementMixin {
         Level level = press.getLevel();
         if (level == null || level.isClientSide) return;
         int count = press.canProcessInBulk() ? input.getCount() : 1;
-        List<ItemStack> outputs = cr$processItems(level, input, count);
+        List<ItemStack> outputs = cr$processItems(level, press.getBlockPos(), input, count);
         if (outputs == null) return;
 
         press.getPressingBehaviour().particleItems.add(input.copyWithCount(1));
@@ -93,7 +94,7 @@ public abstract class MechanicalPressRefinementMixin {
 
     /** Returns null when current state no longer passes preflight; no real input stack is changed. */
     @Unique
-    private static List<ItemStack> cr$processItems(Level level, ItemStack input, int count) {
+    private static List<ItemStack> cr$processItems(Level level, BlockPos position, ItemStack input, int count) {
         if (count <= 0 || !cr$canHandle(input)) return null;
         RandomGenerator random = new RandomGenerator() {
             @Override
@@ -108,7 +109,7 @@ public abstract class MechanicalPressRefinementMixin {
                     CreateRefine.config(), singleInput, random, CR$PRESS_ADAPTER);
             if (!evaluation.accepted()) return null;
 
-            RefinementEffectApplier.Result applied = RefinementEffectApplier.apply(singleInput, evaluation);
+            RefinementEffectApplier.Result applied = RefinementEffectApplier.apply(singleInput, evaluation, level, position, CR$PRESS_ADAPTER);
             if (!applied.ready()) return null;
             ItemStack output = applied.output().orElse(ItemStack.EMPTY);
             if (!output.isEmpty()) {
