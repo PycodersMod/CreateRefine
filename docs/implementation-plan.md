@@ -2,27 +2,34 @@
 
 ## Current scope
 
-- Minecraft 1.20.1, Forge 47.x, Create 6.0.8.
-- Independent CR project; CTH is not a required dependency.
-- CR rules load from `config/create_refine.json`; every balance number belongs in the example config, not Java constants.
-- Recipe input is a Minecraft item tag. Item tags constrain category (for example firearms versus melee weapons); equipment adapters separately validate that the requested stat can really be read and changed.
-- Probability config is `(initial, changes)`, where changes are either a numeric list or a formula. Success p is sampled first; conditional failure q allocates the remaining `1-p`. A shared consecutive-miss count drives p and q. c and d remain fixed conditional chances; q governs the conditional failure/damage/destruction path.
-- CR percentage refinements compound against the current effective value.
+- Minecraft 1.20.1, Forge 47.x, Create 6.0.8; CR is an addon that requires CPT 1.0.0.
+- CR rules load from `config/create_refine.json`; balance numbers remain in JSON, not Java constants.
+- Recipe input is a Minecraft item tag. Equipment adapters validate that requested stats can actually be read and changed.
+- CR stores its own per-refinement recipe parameters, but uses CPT's public `ProbabilityCurve` for success/failure probability calculations and CPT `ProcessData` for per-item, per-recipe attempt history.
+- CPT `SUCCESS`, `MISS`, and `FAILURE` are the primary outcomes. CR specializes success with a critical-success split and dispatches CPT failure through a registered CR `failure_handler`. CPT's default handler remains input consumption.
 
 ## Stages
 
-1. Project bootstrap and the pure probability outcome core. **Implemented in source:** Forge project metadata, default config copy, curve model, and outcome policy exist. Runtime acceptance remains pending.
-2. Config parser, schema diagnostics, reload, per-recipe NBT history, and `max_n` lifecycle. **Runtime foundation implemented:** typed config loading, per-recipe diagnostics, last-known-good reload behavior, history helpers, a decision service that reads history and rolls only after preflight, and an effect applier that applies rolled results to a disposable output copy. The single-step Create press transaction is wired for world and belt inputs; the `max_n` lifecycle still needs runtime verification there and is not active on the other planned routes.
-3. Tag-based recipe indexing and preflight equipment-adapter validation; reject unsupported stats before fee, random rolls, or history mutation. **Partial source work:** config definitions require a syntactically valid item-tag input, expose a tag matcher, parse optional integer priority, and `ConfigSnapshot.matchingInput` returns tag-matching candidates in deterministic priority/ID order. Built-in firearm and melee/tool tags now keep those input categories separate, with datapack extension points. A compatibility adapter registry and fail-closed effect preflight validate every configured numeric/trait outcome before `RefinementAttemptService` consumes randomness. No equipment adapters are registered yet, so example recipes with stat effects continue to fail closed until an adapter is supplied.
-4. Create mechanical-press processing, output application, fees, and item-stack history. The decision/effect boundary snapshots and revalidates the exact input stack (item, count, and NBT). Configured `durability` fees apply to the processed weapon's output copy when a non-destroyed attempt settles; a fee that exhausts durability consumes the weapon. A Create press mixin connects configured single-step press routes for world and belt inputs, including per-item handling when the press runs in bulk. Basin processing and full Create transaction/runtime acceptance remain open.
-5. Belt sanding/sandpaper and seven-step sequenced refining; retain optional Hand Made manual route without a CTH dependency.
-6. Recipe/JEI presentation, diagnostics, documentation, then separately authorized build and in-game acceptance.
+1. Project bootstrap and CR recipe schema. **Implemented in source:** Forge project metadata, default config copy, tag-based recipe definitions, and outcome effects exist.
+2. CPT integration. **Source work in progress:** CPT is a required build/runtime dependency; CR parses probability tuples into CPT's curve type, uses CPT process history, and registers a CR handler selected by each CR recipe's `failure_handler`. Local compile and runtime acceptance remain pending.
+3. Tag-based recipe indexing and preflight equipment-adapter validation; reject unsupported stats before fee, random rolls, or history mutation. **Partial source work:** config definitions require a syntactically valid item-tag input, expose a tag matcher, parse optional integer priority, and sort candidates deterministically. Built-in firearm and melee/tool tags remain separate. No equipment adapters are registered yet, so example recipes with stat effects fail closed until an adapter is supplied.
+4. Create mechanical-press processing, output application, fees, and item-stack history. The press mixin connects configured single-step press routes for world and belt inputs, including per-item handling in bulk. It passes level, position, and route context into CPT failure dispatch. Basin processing and full Create transaction/runtime acceptance remain open.
+5. Belt sanding/sandpaper and seven-step sequenced refining; retain optional Hand Made manual routes without making CTH a dependency.
+6. Recipe/JEI presentation, diagnostics, documentation, then local build and in-game acceptance.
 
 ## Constraints and open implementation work
 
 - Do not broaden firearm recipes to sword tags; distinct tags remain the matching boundary.
 - Built-in `create_refine:firearms` includes TaCZ's shared gun item only when TaCZ is present; built-in melee/tool categories use vanilla tool tags and remain separate. Modpacks may extend both tags with datapacks.
-- CR example JSON is illustrative tuning only. It uses `(initial, changes)` tuples; arrays infer discrete changes and formula strings infer continuous changes. An empty array means a fixed probability.
-- No implementation or runtime acceptance is complete until the real Create machines process real equipment NBT.
-- `fee.durability` targets the processed weapon and is charged at settlement on success, critical success, miss, and damage outcomes. A destroyed outcome already deletes the weapon, so no separate durability charge is applied. `flat` is an integer durability-point cost; `percent` is a fraction of the weapon's maximum durability rounded up to whole points. Non-damageable weapons with a positive durability fee fail preflight before probability is rolled.
-- The public GitHub repository `PycodersMod/CreateRefine` exists. Bootstrap is on `codex/forge-1.20.1-bootstrap`; the probability runtime work is being prepared on `codex/forge-1.20.1-probability-runtime`.
+- CR example JSON is illustrative tuning only. It uses `[initial, changes]` tuples; arrays infer discrete changes and formula strings infer continuous changes. CPT provides both implementations.
+- Each CR recipe can set `failure_handler`. If it names an unregistered ID, CR rejects that recipe with a diagnostic. If the field is absent, CPT's default consume-input behavior applies.
+- CR's registered default handler receives CPT's failure context, applies CR failure effects and its configured destruction chance, and returns `consume`, `retain`, or `replace` through CPT's `FailureResult`. Failure handlers must operate on copied stacks and must not cause world-side effects during simulated processing.
+- CPT process history increments on `MISS`, clears on success, and remains unchanged on terminal `FAILURE`; CR follows those semantics.
+- `fee.durability` targets the processed weapon and is charged at settlement on surviving outcomes. A destroyed outcome consumes the weapon, so no separate durability charge is observable. `flat` is an integer point cost; `percent` is a fraction of maximum durability rounded up. Non-damageable items with a positive durability fee fail preflight before probability is rolled.
+- Current CR configuration has no separate additional failure-durability penalty field; failure effects currently support configured numeric/trait changes plus the regular fee. Add an extra failure-only durability cost only after confirming its exact schema and settlement rules.
+- No implementation or runtime acceptance is complete until real Create machines process real equipment NBT.
+
+## Repository branches
+
+- CPT v1.0.0 source: `PycodersMod/CreateProbabilityTuning`, main branch.
+- CR integration work: `codex/cr-cpt-v1.0.0-integration`, based on `codex/forge-1.20.1-probability-runtime`.
