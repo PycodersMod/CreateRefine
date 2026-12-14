@@ -1,5 +1,5 @@
 {
-  "_comment": "DRAFT EXAMPLES ONLY. Every numeric value is editable JSON data, not a code constant. Each CR recipe must use a Minecraft item-tag Ingredient. Built-in tags cover TaCZ's optional shared gun item and vanilla melee/tools; datapacks or compatibility mods can extend them. Durability fees are charged to the processed weapon when a non-destroyed attempt settles.",
+  "_comment": "DRAFT EXAMPLES ONLY. Numeric values are editable JSON data. Each CR recipe selects a CPT failure handler with failure_handler; durability fees are charged only when a non-destroyed result settles. CPT handles the shared probability curves and per-recipe attempt history.",
   "schema_version": 1,
   "recipes": {
     "create_refine:basic_press_refining": {
@@ -75,7 +75,8 @@
           "mode": "flat",
           "value": 5
         }
-      ]
+      ],
+      "failure_handler": "create_refine:refinement_failure"
     },
     "create_refine:basic_belt_polishing": {
       "success_numeric": [
@@ -162,7 +163,8 @@
           "mode": "flat",
           "value": 15
         }
-      ]
+      ],
+      "failure_handler": "create_refine:refinement_failure"
     },
     "create_refine:compound_forging": {
       "success_numeric": [
@@ -286,7 +288,8 @@
           "mode": "flat",
           "value": 35
         }
-      ]
+      ],
+      "failure_handler": "create_refine:refinement_failure"
     }
   }
 }
