@@ -75,7 +75,7 @@ public abstract class MechanicalPressRefinementMixin {
         Level level = press.getLevel();
         if (level == null || level.isClientSide) return;
         int count = press.canProcessInBulk() ? transported.stack.getCount() : 1;
-        List<ItemStack> outputs = cr$processItems(level, transported.stack, count);
+        List<ItemStack> outputs = cr$processItems(level, press.getBlockPos(), transported.stack, count);
         if (outputs == null) return;
 
         outputList.addAll(outputs);
