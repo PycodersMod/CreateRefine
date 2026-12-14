@@ -1,56 +1,34 @@
 package com.pycoder.createrefine.nbt;
 
 import com.pycoder.createrefine.probability.RefinementOutcome;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import com.pycoder.createprobabilitytuning.nbt.ProcessData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.Objects;
-
-/** Per-item, per-logical-recipe consecutive unsuccessful-attempt history. */
+/** Compatibility facade over CPT's per-item, per-recipe process history. */
 public final class RefinementHistory {
-    private static final String ROOT_KEY = "create_refine_history";
-
     private RefinementHistory() { }
 
     public static int consecutiveMisses(ItemStack stack, ResourceLocation recipeId) {
-        if (stack.isEmpty() || !stack.hasTag()) return 0;
-        CompoundTag root = stack.getTag();
-        if (root == null || !root.contains(ROOT_KEY, Tag.TAG_COMPOUND)) return 0;
-        CompoundTag history = root.getCompound(ROOT_KEY);
-        String key = recipeId.toString();
-        return history.contains(key, Tag.TAG_INT) ? Math.max(0, history.getInt(key)) : 0;
+        return ProcessData.readAttempts(stack, recipeId);
     }
 
-    /** Call only after the complete processing transaction has committed. */
+    /** Mirrors CPT semantics: only MISS increments; success clears; terminal failure leaves history unchanged. */
     public static int commitAttemptResult(ItemStack stack, ResourceLocation recipeId,
                                           RefinementOutcome outcome, int maxMisses) {
-        if (stack.isEmpty()) return 0;
-        Objects.requireNonNull(outcome, "outcome");
-        if (maxMisses < 0) throw new IllegalArgumentException("maxMisses 不能为负数");
-
-        int previous = consecutiveMisses(stack, recipeId);
-        boolean success = outcome == RefinementOutcome.SUCCESS
-                || outcome == RefinementOutcome.CRITICAL_SUCCESS;
-        boolean destroyed = outcome == RefinementOutcome.DESTROYED;
-        boolean terminalSurvivor = maxMisses > 0 && previous >= maxMisses - 1;
-        if (success || destroyed || terminalSurvivor) {
-            remove(stack, recipeId);
+        if (stack == null || stack.isEmpty()) return 0;
+        if (outcome == RefinementOutcome.SUCCESS || outcome == RefinementOutcome.CRITICAL_SUCCESS) {
+            ProcessData.clear(stack, recipeId);
             return 0;
         }
-
-        int updated = Math.incrementExact(previous);
-        stack.getOrCreateTagElement(ROOT_KEY).putInt(recipeId.toString(), updated);
-        return updated;
+        if (outcome == RefinementOutcome.MISS) {
+            ProcessData.withFailure(stack, recipeId);
+            return ProcessData.readAttempts(stack, recipeId);
+        }
+        return ProcessData.readAttempts(stack, recipeId);
     }
 
     public static void remove(ItemStack stack, ResourceLocation recipeId) {
-        if (!stack.hasTag()) return;
-        CompoundTag root = stack.getTag();
-        if (root == null || !root.contains(ROOT_KEY, Tag.TAG_COMPOUND)) return;
-        CompoundTag history = root.getCompound(ROOT_KEY);
-        history.remove(recipeId.toString());
-        if (history.isEmpty()) root.remove(ROOT_KEY);
+        ProcessData.clear(stack, recipeId);
     }
 }
