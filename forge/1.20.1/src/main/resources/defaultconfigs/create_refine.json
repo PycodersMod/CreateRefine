@@ -1,5 +1,5 @@
 {
-  "_comment": "DRAFT EXAMPLES ONLY. Every numeric value is editable JSON data, not a code constant. Each CR recipe must use a Minecraft item-tag Ingredient. Tag IDs below are extension points that a datapack or compatibility mod must populate. Durability fees are charged to the processed weapon when a non-destroyed attempt settles.",
+  "_comment": "DRAFT EXAMPLES ONLY. Every numeric value is editable JSON data, not a code constant. Each CR recipe must use a Minecraft item-tag Ingredient. Built-in tags cover TaCZ's optional shared gun item and vanilla melee/tools; datapacks or compatibility mods can extend them. Durability fees are charged to the processed weapon when a non-destroyed attempt settles.",
   "schema_version": 1,
   "recipes": {
     "create_refine:basic_press_refining": {
