@@ -3,20 +3,31 @@ package com.pycoder.createrefine.processing;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.pycoder.createrefine.adapter.RefinementPreflight;
+import com.pycoder.createprobabilitytuning.api.FailureAction;
+import com.pycoder.createprobabilitytuning.api.FailureContext;
+import com.pycoder.createprobabilitytuning.api.FailureHandlers;
+import com.pycoder.createprobabilitytuning.api.FailureResult;
 import com.pycoder.createrefine.adapter.RefinementFeePolicy;
+import com.pycoder.createrefine.adapter.RefinementPreflight;
 import com.pycoder.createrefine.adapter.RefinementStatAdapters;
 import com.pycoder.createrefine.config.ConfiguredRefinement;
 import com.pycoder.createrefine.probability.RefinementOutcome;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.Optional;
 
-/** Applies a rolled result to a copy so a failed adapter cannot partially mutate the machine input. */
+/** Applies a rolled result to a copy so a failed adapter cannot partially mutate machine input. */
 public final class RefinementEffectApplier {
     private RefinementEffectApplier() { }
 
     public static Result apply(ItemStack source, RefinementAttemptService.Evaluation evaluation) {
+        return apply(source, evaluation, null, null, "unknown");
+    }
+
+    public static Result apply(ItemStack source, RefinementAttemptService.Evaluation evaluation,
+                               Level level, BlockPos position, String machineType) {
         if (source == null || source.isEmpty()) return Result.rejected("输入装备为空");
         if (evaluation == null || !evaluation.accepted()) return Result.rejected("加工决策未通过预检");
 
@@ -26,14 +37,17 @@ public final class RefinementEffectApplier {
             return Result.rejected("加工输入在概率判定后发生变化，必须重新预检和抽取概率");
         }
         if (!refinement.matchesInput(source)) return Result.rejected("加工输入已不再匹配配方标签");
-        if (RefinementPreflight.inspect(source, refinement.definition()).ready() == false) {
+        if (!RefinementPreflight.inspect(source, refinement.definition()).ready()) {
             return Result.rejected("装备适配器预检状态已变化");
         }
 
         RefinementOutcome outcome = evaluation.outcome().orElseThrow();
+        if (outcome == RefinementOutcome.FAILURE) {
+            return dispatchFailure(source, evaluation, refinement, level, position, machineType);
+        }
         if (outcome == RefinementOutcome.DESTROYED) return Result.destroyed(outcome);
 
-        ItemStack workingCopy = source.copyWithCount(1);
+        ItemStack workingCopy = evaluatedInput.copyWithCount(1);
         JsonObject definition = refinement.definition();
         try {
             switch (outcome) {
@@ -48,13 +62,34 @@ public final class RefinementEffectApplier {
                 }
                 case DAMAGED -> applySet(workingCopy, definition, "failure_numeric", "failure_traits", 1.0);
                 case MISS -> { }
-                case DESTROYED -> throw new IllegalStateException("destroyed outcome should not create an output");
+                case FAILURE, DESTROYED -> throw new IllegalStateException("terminal failure must use CPT dispatch");
             }
             RefinementFeePolicy.apply(workingCopy, definition);
         } catch (RuntimeException exception) {
             return Result.rejected("加工结果应用失败: " + exception.getMessage());
         }
-        return Result.applied(workingCopy, outcome);
+        return workingCopy.isEmpty() ? Result.destroyed(outcome) : Result.applied(workingCopy, outcome);
+    }
+
+    private static Result dispatchFailure(ItemStack source, RefinementAttemptService.Evaluation evaluation,
+                                          ConfiguredRefinement refinement, Level level,
+                                          BlockPos position, String machineType) {
+        int nextAttempt = evaluation.previousMisses() == Integer.MAX_VALUE
+                ? Integer.MAX_VALUE : evaluation.previousMisses() + 1;
+        FailureContext context = new FailureContext(refinement.id(), source, nextAttempt,
+                machineType, level, position);
+        Optional<FailureResult> dispatched = FailureHandlers.dispatch(
+                refinement.id(), refinement.failureHandlerId(), context);
+        FailureResult result = dispatched.orElseGet(FailureResult::consume);
+        return switch (result.action()) {
+            case CONSUME -> Result.destroyed(RefinementOutcome.FAILURE);
+            case RETAIN, REPLACE -> {
+                ItemStack replacement = result.input();
+                yield replacement.isEmpty()
+                        ? Result.destroyed(RefinementOutcome.FAILURE)
+                        : Result.applied(replacement, RefinementOutcome.FAILURE);
+            }
+        };
     }
 
     private static void applySet(ItemStack workingCopy, JsonObject definition,
