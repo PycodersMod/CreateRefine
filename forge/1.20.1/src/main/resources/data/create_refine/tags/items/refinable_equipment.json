@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#create_refine:firearms",
+    "#create_refine:melee_weapons_and_tools"
+  ]
+}
