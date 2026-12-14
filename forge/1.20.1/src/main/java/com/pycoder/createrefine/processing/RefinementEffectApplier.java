@@ -45,8 +45,6 @@ public final class RefinementEffectApplier {
         if (outcome == RefinementOutcome.FAILURE) {
             return dispatchFailure(source, evaluation, refinement, level, position, machineType);
         }
-        if (outcome == RefinementOutcome.DESTROYED) return Result.destroyed(outcome);
-
         ItemStack workingCopy = evaluatedInput.copyWithCount(1);
         JsonObject definition = refinement.definition();
         try {
@@ -60,9 +58,8 @@ public final class RefinementEffectApplier {
                     applySet(workingCopy, definition, "critical_special_numeric",
                             "critical_special_traits", 1.0);
                 }
-                case DAMAGED -> applySet(workingCopy, definition, "failure_numeric", "failure_traits", 1.0);
                 case MISS -> { }
-                case FAILURE, DESTROYED -> throw new IllegalStateException("terminal failure must use CPT dispatch");
+                case FAILURE -> throw new IllegalStateException("terminal failure must use CPT dispatch");
             }
             RefinementFeePolicy.apply(workingCopy, definition);
         } catch (RuntimeException exception) {
