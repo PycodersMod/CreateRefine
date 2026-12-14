@@ -36,6 +36,7 @@ public final class RefinementFailureHandler {
         applyEffects(workingCopy, definition.getAsJsonArray("failure_numeric"), true);
         applyEffects(workingCopy, definition.getAsJsonArray("failure_traits"), false);
         RefinementFeePolicy.apply(workingCopy, definition);
+        RefinementFeePolicy.applyFailure(workingCopy, definition);
         return workingCopy.isEmpty() ? FailureResult.consume() : FailureResult.replace(workingCopy);
     }
 
