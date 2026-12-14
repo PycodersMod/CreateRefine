@@ -11,8 +11,6 @@ import com.pycoder.createrefine.config.ConfiguredRefinement;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.Optional;
-
 /** CR's registered policy for the CPT FAILURE result. */
 public final class RefinementFailureHandler {
     public static final String ID = "create_refine:refinement_failure";
@@ -35,13 +33,9 @@ public final class RefinementFailureHandler {
         }
 
         ItemStack workingCopy = context.input().copyWithCount(1);
-        try {
-            applyEffects(workingCopy, definition.getAsJsonArray("failure_numeric"), true);
-            applyEffects(workingCopy, definition.getAsJsonArray("failure_traits"), false);
-            RefinementFeePolicy.apply(workingCopy, definition);
-        } catch (RuntimeException exception) {
-            return FailureResult.consume();
-        }
+        applyEffects(workingCopy, definition.getAsJsonArray("failure_numeric"), true);
+        applyEffects(workingCopy, definition.getAsJsonArray("failure_traits"), false);
+        RefinementFeePolicy.apply(workingCopy, definition);
         return workingCopy.isEmpty() ? FailureResult.consume() : FailureResult.replace(workingCopy);
     }
 
