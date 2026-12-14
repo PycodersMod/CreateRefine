@@ -14,7 +14,7 @@
 - 默认 `create_refine:firearms` 标签通过可选项匹配 TaCZ 的通用枪械物品；`create_refine:melee_weapons_and_tools` 汇总原版武器和工具标签。整合包作者可用数据包扩展分类。
 - CR JSON 为每条精炼配方保存成功概率和条件失败概率二元组；曲线由 CPT 的 `ProbabilityCurve` 计算，加工次数由 CPT 的 `ProcessData` 保存。
 - CPT 的 `SUCCESS` 映射到 CR 的普通成功或大成功，`MISS` 继续保留物品并累计 CPT 加工次数，`FAILURE` 交给 CR 配置的 `failure_handler` 处理。
-- CR 默认注册 `create_refine:refinement_failure`：失败时按配方中的 `d` 决定毁坏或保留；保留时应用 `failure_numeric` / `failure_traits` 并结算普通手续费。未配置处理器时 CPT 继续使用默认消耗输入行为。
+- CR 默认注册 `create_refine:refinement_failure`：失败时按配方中的 `d` 和 `destruction.type` 决定毁坏；未毁坏时应用 `failure_numeric` / `failure_traits`，先结算每次加工的普通 `fee`，再追加仅失败时扣除的 `failure_fee`。未配置处理器时 CPT 继续使用默认消耗输入行为。
 - 大成功率 `c`、条件毁坏率 `d`、属性效果与普通手续费仍由 CR 配方 JSON 配置；失败概率的计算曲线和次数历史不再由 CR 自己实现。
 - 装备适配器必须在扣费、抽概率和修改加工历史之前，确认目标物品确实支持该属性。
 
