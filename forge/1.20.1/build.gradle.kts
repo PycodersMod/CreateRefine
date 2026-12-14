@@ -37,7 +37,7 @@ repositories {
 }
 
 val cptJarPath = providers.gradleProperty("cpt_jar")
-    .orElse("../CreateProbabilityTuning/forge/1.20.1/build/libs/createprobabilitytuning-1.0.0.jar")
+    .orElse("../../../CreateProbabilityTuning/forge/1.20.1/build/libs/createprobabilitytuning-1.0.0.jar")
     .get()
 val cptJar = file(cptJarPath)
 
