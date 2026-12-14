@@ -1,9 +1,11 @@
 package com.pycoder.createrefine.probability;
 
+import com.pycoder.createprobabilitytuning.config.ProbabilityCurve;
+
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
-/** Resolves p first, then conditionally allocates 1-p through q. */
+/** Uses CPT's curve evaluator for p/q, then applies CR's critical-success split. */
 public final class RefinementOutcomePolicy {
     private RefinementOutcomePolicy() { }
 
@@ -11,26 +13,28 @@ public final class RefinementOutcomePolicy {
                                         ProbabilityCurve failureProbability,
                                         int consecutiveMisses, int maxMisses,
                                         double criticalSuccessChance,
-                                        double destructionChance,
                                         RandomGenerator random) {
         Objects.requireNonNull(successProbability, "successProbability");
         Objects.requireNonNull(failureProbability, "failureProbability");
         Objects.requireNonNull(random, "random");
         validateConditionalChance(criticalSuccessChance, "criticalSuccessChance");
-        validateConditionalChance(destructionChance, "destructionChance");
-        if (maxMisses < 0) throw new IllegalArgumentException("maxMisses 不能为负数");
+        if (consecutiveMisses < 0) throw new IllegalArgumentException("连续未成功次数不能为负数");
+        if (maxMisses < 0) throw new IllegalArgumentException("max_n 不能为负数");
 
-        double p = successProbability.atMisses(consecutiveMisses);
+        double p = clamp(successProbability.calculate(consecutiveMisses));
         if (random.nextDouble() < p) {
             return random.nextDouble() < criticalSuccessChance
                     ? RefinementOutcome.CRITICAL_SUCCESS : RefinementOutcome.SUCCESS;
         }
 
-        double q = maxMisses > 0 && consecutiveMisses + 1 >= maxMisses
-                ? 1.0 : failureProbability.atMisses(consecutiveMisses);
-        if (random.nextDouble() >= q) return RefinementOutcome.MISS;
-        return random.nextDouble() < destructionChance
-                ? RefinementOutcome.DESTROYED : RefinementOutcome.DAMAGED;
+        double q = maxMisses > 0 && (long) consecutiveMisses + 1 >= maxMisses
+                ? 1.0 : clamp(failureProbability.calculate(consecutiveMisses));
+        return random.nextDouble() < q ? RefinementOutcome.FAILURE : RefinementOutcome.MISS;
+    }
+
+    private static double clamp(double value) {
+        if (!Double.isFinite(value)) throw new IllegalArgumentException("概率曲线结果必须是有限数值");
+        return Math.max(0.0, Math.min(1.0, value));
     }
 
     private static void validateConditionalChance(double value, String name) {
