@@ -1,9 +1,11 @@
 package com.pycoder.createrefine;
 
 import com.mojang.logging.LogUtils;
+import com.pycoder.createprobabilitytuning.api.FailureHandlers;
 import com.pycoder.createrefine.config.ConfigRuntime;
 import com.pycoder.createrefine.config.ConfigSnapshot;
 import com.pycoder.createrefine.config.RefinementConfigLoader;
+import com.pycoder.createrefine.processing.RefinementFailureHandler;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddReloadListenerEvent;
@@ -27,6 +29,7 @@ public final class CreateRefine {
     private final ConfigRuntime configRuntime;
 
     public CreateRefine() {
+        FailureHandlers.register(RefinementFailureHandler.ID, RefinementFailureHandler::handle);
         Path configPath = FMLPaths.CONFIGDIR.get().resolve("create_refine.json");
         ensureDefaultConfig(configPath);
         configRuntime = new ConfigRuntime(configPath, new RefinementConfigLoader());
