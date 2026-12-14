@@ -21,6 +21,11 @@ public record ConfiguredRefinement(ResourceLocation id, TagKey<Item> inputTag, i
         return definition.deepCopy();
     }
 
+    public String failureHandlerId() {
+        JsonElement handler = definition.get("failure_handler");
+        return handler == null || handler.isJsonNull() ? null : handler.getAsString();
+    }
+
     public boolean matchesInput(ItemStack stack) {
         return !stack.isEmpty() && stack.is(inputTag);
     }
