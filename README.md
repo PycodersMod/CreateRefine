@@ -27,9 +27,9 @@
 先构建 CPT，默认要求两个仓库为同级目录：
 
 ```sh
-cd CreateProbabilityTuning/forge/1.20.1
+cd ../CreateProbabilityTuning/forge/1.20.1
 ./gradlew build
-cd ../../../../CreateRefine/forge/1.20.1
+cd ../../../CreateRefine/forge/1.20.1
 ./gradlew clean build
 ```
 
