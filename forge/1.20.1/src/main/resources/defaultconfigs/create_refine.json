@@ -1,5 +1,5 @@
 {
-  "_comment": "DRAFT EXAMPLES ONLY. Numeric values are editable JSON data. Each CR recipe selects a CPT failure handler with failure_handler; durability fees are charged only when a non-destroyed result settles. CPT handles the shared probability curves and per-recipe attempt history.",
+  "_comment": "DRAFT EXAMPLES ONLY. Numeric values are editable JSON data. Each CR recipe selects a CPT failure handler with failure_handler; regular durability fees apply to completed results, and optional failure_fee adds extra wear only on terminal failure. CPT handles the shared probability curves and per-recipe attempt history.",
   "schema_version": 1,
   "recipes": {
     "create_refine:basic_press_refining": {
@@ -69,6 +69,7 @@
           }
         ]
       },
+      "failure_fee": [],
       "fee": [
         {
           "type": "durability",
@@ -157,6 +158,7 @@
           }
         ]
       },
+      "failure_fee": [],
       "fee": [
         {
           "type": "durability",
@@ -282,6 +284,7 @@
           }
         ]
       },
+      "failure_fee": [],
       "fee": [
         {
           "type": "durability",
