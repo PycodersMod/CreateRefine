@@ -2,8 +2,9 @@ package com.pycoder.createrefine.probability;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.pycoder.createprobabilitytuning.config.ProbabilityCurve;
 
-/** Per-recipe probability data; c and d are fixed conditional chances. */
+/** CR-specific conditional chances layered on CPT's shared success/failure curves. */
 public record RefinementProbabilityConfig(ProbabilityCurve success,
                                           ProbabilityCurve failure,
                                           double criticalChance,
