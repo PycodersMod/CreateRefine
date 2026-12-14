@@ -3,11 +3,12 @@ package com.pycoder.createrefine.probability;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
+import com.pycoder.createprobabilitytuning.config.ProbabilityCurve;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Decodes (initialProbability, changes) and infers the changes mode from its JSON type. */
+/** Decodes CR's tuple syntax into CPT's shared probability curve implementation. */
 public final class ProbabilityConfigCodec {
     private ProbabilityConfigCodec() { }
 
