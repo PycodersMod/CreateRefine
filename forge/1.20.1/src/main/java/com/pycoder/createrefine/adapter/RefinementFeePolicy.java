@@ -5,34 +5,57 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/** Resolves and applies configured processing fees to the equipment being refined. */
+/** Resolves and applies regular and failure-specific durability fees. */
 public final class RefinementFeePolicy {
     private RefinementFeePolicy() { }
 
-    /** Validates the fee definition and whether this exact equipment can pay it. */
+    /** Validates both the regular processing fee and the optional terminal-failure surcharge. */
     public static List<String> inspect(ItemStack equipment, JsonObject definition) {
-        JsonElement feesElement = definition.get("fee");
-        if (feesElement == null) return List.of();
-        if (!feesElement.isJsonArray()) return List.of("fee 必须是数组");
-
-        try {
-            resolveCost(equipment, feesElement.getAsJsonArray());
-        } catch (IllegalArgumentException | ArithmeticException exception) {
-            return List.of(exception.getMessage());
-        }
-        if (!equipment.isDamageableItem() && hasPositiveValue(feesElement.getAsJsonArray())) {
-            return List.of("配方要求扣除武器耐久，但该装备没有可用的原生耐久值");
-        }
-        return List.of();
+        ArrayList<String> issues = new ArrayList<>();
+        inspectFee(equipment, definition, "fee", issues);
+        inspectFee(equipment, definition, "failure_fee", issues);
+        return List.copyOf(issues);
     }
 
-    /** Applies the fee to the disposable result stack after the outcome effects have been applied. */
+    private static void inspectFee(ItemStack equipment, JsonObject definition, String key, List<String> issues) {
+        JsonElement feesElement = definition.get(key);
+        if (feesElement == null) return;
+        if (!feesElement.isJsonArray()) {
+            issues.add(key + " 必须是数组");
+            return;
+        }
+
+        try {
+            resolveCost(equipment, feesElement.getAsJsonArray(), key);
+        } catch (IllegalArgumentException | ArithmeticException exception) {
+            issues.add(exception.getMessage());
+            return;
+        }
+        if (!equipment.isDamageableItem() && hasPositiveValue(feesElement.getAsJsonArray())) {
+            issues.add("配方要求扣除耐久，但该装备没有可用的原生耐久值 (" + key + ")");
+        }
+    }
+
+    /** Applies the normal wear charged for every completed refinement result. */
     public static boolean apply(ItemStack equipment, JsonObject definition) {
-        JsonElement feesElement = definition.get("fee");
-        if (feesElement == null || feesElement.getAsJsonArray().isEmpty()) return false;
-        long cost = resolveCost(equipment, feesElement.getAsJsonArray());
+        return apply(equipment, definition, "fee");
+    }
+
+    /** Applies the additional wear charged only after a CPT terminal FAILURE result. */
+    public static boolean applyFailure(ItemStack equipment, JsonObject definition) {
+        return apply(equipment, definition, "failure_fee");
+    }
+
+    private static boolean apply(ItemStack equipment, JsonObject definition, String key) {
+        JsonElement feesElement = definition.get(key);
+        if (feesElement == null) return false;
+        if (!feesElement.isJsonArray()) throw new IllegalArgumentException(key + " 必须是数组");
+        JsonArray fees = feesElement.getAsJsonArray();
+        if (fees.isEmpty()) return false;
+        long cost = resolveCost(equipment, fees, key);
         if (cost <= 0) return false;
 
         long resultingDamage = (long) equipment.getDamageValue() + cost;
@@ -44,10 +67,10 @@ public final class RefinementFeePolicy {
         return false;
     }
 
-    private static long resolveCost(ItemStack equipment, JsonArray fees) {
+    private static long resolveCost(ItemStack equipment, JsonArray fees, String key) {
         long total = 0;
         for (int index = 0; index < fees.size(); index++) {
-            String location = "fee[" + index + "]";
+            String location = key + "[" + index + "]";
             JsonElement entry = fees.get(index);
             if (!entry.isJsonObject()) throw new IllegalArgumentException(location + " 必须是对象");
             JsonObject fee = entry.getAsJsonObject();
