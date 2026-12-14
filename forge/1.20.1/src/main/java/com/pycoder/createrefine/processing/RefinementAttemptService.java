@@ -43,7 +43,8 @@ public final class RefinementAttemptService {
             RefinementOutcome outcome = RefinementOutcomePolicy.roll(
                     probability.success(), probability.failure(), misses, probability.maxMisses(),
                     probability.criticalChance(), probability.destructionChance(), random);
-            return new Evaluation(Optional.of(refinement), Optional.of(outcome), misses, List.of());
+            return new Evaluation(Optional.of(refinement), Optional.of(outcome), Optional.of(input.copy()),
+                    misses, List.of());
         }
         return Evaluation.rejected(rejectedCandidates.isEmpty()
                 ? List.of("没有可用的装备适配器") : rejectedCandidates);
@@ -62,20 +63,27 @@ public final class RefinementAttemptService {
 
     public record Evaluation(Optional<ConfiguredRefinement> refinement,
                              Optional<RefinementOutcome> outcome,
+                             Optional<ItemStack> inputSnapshot,
                              int previousMisses,
                              List<String> issues) {
         public Evaluation {
             refinement = refinement == null ? Optional.empty() : refinement;
             outcome = outcome == null ? Optional.empty() : outcome;
+            inputSnapshot = inputSnapshot == null ? Optional.empty() : inputSnapshot.map(ItemStack::copy);
             issues = List.copyOf(issues);
         }
 
+        @Override
+        public Optional<ItemStack> inputSnapshot() {
+            return inputSnapshot.map(ItemStack::copy);
+        }
+
         public boolean accepted() {
-            return refinement.isPresent() && outcome.isPresent() && issues.isEmpty();
+            return refinement.isPresent() && outcome.isPresent() && inputSnapshot.isPresent() && issues.isEmpty();
         }
 
         private static Evaluation rejected(List<String> issues) {
-            return new Evaluation(Optional.empty(), Optional.empty(), 0, issues);
+            return new Evaluation(Optional.empty(), Optional.empty(), Optional.empty(), 0, issues);
         }
     }
 }

@@ -14,7 +14,7 @@
 1. Project bootstrap and the pure probability outcome core. **Implemented in source:** Forge project metadata, default config copy, curve model, and outcome policy exist. Runtime acceptance remains pending.
 2. Config parser, schema diagnostics, reload, per-recipe NBT history, and `max_n` lifecycle. **Runtime foundation implemented:** typed config loading, per-recipe diagnostics, last-known-good reload behavior, history helpers, a decision service that reads history and rolls only after preflight, and an effect applier that applies rolled results to a disposable output copy. The machine transaction is not wired yet, so `max_n` lifecycle is not active in gameplay.
 3. Tag-based recipe indexing and preflight equipment-adapter validation; reject unsupported stats before fee, random rolls, or history mutation. **Partial source work:** config definitions require a syntactically valid item-tag input, expose a tag matcher, parse optional integer priority, and `ConfigSnapshot.matchingInput` returns tag-matching candidates in deterministic priority/ID order. A compatibility adapter registry and fail-closed effect preflight validate every configured numeric/trait outcome before `RefinementAttemptService` consumes randomness. No equipment adapters are registered yet, and the Create machine hook remains open.
-4. Create mechanical-press processing, output application, fees, and item-stack history.
+4. Create mechanical-press processing, output application, fees, and item-stack history. The decision/effect boundary now snapshots and revalidates the exact input stack (item, count, and NBT) so a stale probability roll cannot be applied to a substituted stack. Machine transaction wiring remains open.
 5. Belt sanding/sandpaper and seven-step sequenced refining; retain optional Hand Made manual route without a CTH dependency.
 6. Recipe/JEI presentation, diagnostics, documentation, then separately authorized build and in-game acceptance.
 
@@ -23,4 +23,5 @@
 - Do not broaden firearm recipes to sword tags; distinct tags remain the matching boundary.
 - CR example JSON is illustrative tuning only. It uses `(initial, changes)` tuples; arrays infer discrete changes and formula strings infer continuous changes. An empty array means a fixed probability.
 - No implementation or runtime acceptance is complete until the real Create machines process real equipment NBT.
+- `fee` exists in the example JSON, but the handover does not define whether `durability` is charged to the input equipment, a tool, or another fee target. Do not wire fee consumption until that target and success/failure consumption timing are resolved from the project specification.
 - The public GitHub repository `PycodersMod/CreateRefine` exists. Bootstrap is on `codex/forge-1.20.1-bootstrap`; the probability runtime work is being prepared on `codex/forge-1.20.1-probability-runtime`.

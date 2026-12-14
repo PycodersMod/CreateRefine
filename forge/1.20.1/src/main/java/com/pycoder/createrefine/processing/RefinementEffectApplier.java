@@ -20,6 +20,10 @@ public final class RefinementEffectApplier {
         if (evaluation == null || !evaluation.accepted()) return Result.rejected("加工决策未通过预检");
 
         ConfiguredRefinement refinement = evaluation.refinement().orElseThrow();
+        ItemStack evaluatedInput = evaluation.inputSnapshot().orElseThrow();
+        if (!ItemStack.matches(source, evaluatedInput)) {
+            return Result.rejected("加工输入在概率判定后发生变化，必须重新预检和抽取概率");
+        }
         if (!refinement.matchesInput(source)) return Result.rejected("加工输入已不再匹配配方标签");
         if (RefinementPreflight.inspect(source, refinement.definition()).ready() == false) {
             return Result.rejected("装备适配器预检状态已变化");
