@@ -26,7 +26,7 @@
 - CR's registered default handler receives CPT's failure context, applies CR failure effects and its configured destruction chance, and returns `consume`, `retain`, or `replace` through CPT's `FailureResult`. Failure handlers must operate on copied stacks and must not cause world-side effects during simulated processing.
 - CPT process history increments on `MISS`, clears on success, and remains unchanged on terminal `FAILURE`; CR follows those semantics.
 - `fee.durability` targets the processed weapon and is charged at settlement on surviving outcomes. A destroyed outcome consumes the weapon, so no separate durability charge is observable. `flat` is an integer point cost; `percent` is a fraction of maximum durability rounded up. Non-damageable items with a positive durability fee fail preflight before probability is rolled.
-- Current CR configuration has no separate additional failure-durability penalty field; failure effects currently support configured numeric/trait changes plus the regular fee. Add an extra failure-only durability cost only after confirming its exact schema and settlement rules.
+- Optional `failure_fee` uses the same durability-fee entry schema as `fee`; it is applied after the regular `fee` only when a CPT terminal `FAILURE` result survives CR's destruction roll. This supports normal wear plus an additional failure penalty. Positive fees on non-damageable equipment fail preflight before probability is rolled.
 - No implementation or runtime acceptance is complete until real Create machines process real equipment NBT.
 
 ## Repository branches
