@@ -36,12 +36,21 @@ repositories {
     }
 }
 
+val cptJarPath = providers.gradleProperty("cpt_jar")
+    .orElse("../CreateProbabilityTuning/forge/1.20.1/build/libs/createprobabilitytuning-1.0.0.jar")
+    .get()
+val cptJar = file(cptJarPath)
+
 dependencies {
     val minecraftVersion = providers.gradleProperty("minecraft_version").get()
     val forgeVersion = providers.gradleProperty("forge_version").get()
     val createVersion = providers.gradleProperty("create_version").get()
     val jeiVersion = providers.gradleProperty("jei_version").get()
 
+    // CPT is a required addon dependency. Override with -Pcpt_jar=<path> when the
+    // CPT checkout is not located beside this repository.
+    compileOnly(fg.deobf(files(cptJar)))
+    runtimeOnly(fg.deobf(files(cptJar)))
     minecraft("net.minecraftforge:forge:$minecraftVersion-$forgeVersion")
     implementation(fg.deobf("curse.maven:create-328085:7178761"))
     implementation(fg.deobf("net.createmod.ponder:Ponder-Forge-1.20.1:1.0.91"))
