@@ -40,6 +40,28 @@ public final class RefinementStatAdapters {
                         adapter, stack, traitId, operation, scope, effect));
     }
 
+    public static void applyNumeric(ItemStack workingCopy, JsonObject effect, double multiplier) {
+        String statId = effect.get("stat").getAsString();
+        for (RefinementStatAdapter adapter : ADAPTERS) {
+            if (!safelySupportsNumeric(adapter, workingCopy, statId)) continue;
+            adapter.applyNumeric(workingCopy, effect.deepCopy(), multiplier);
+            return;
+        }
+        throw new IllegalStateException("没有装备适配器可应用数值属性: " + statId);
+    }
+
+    public static void applyTrait(ItemStack workingCopy, JsonObject effect, double multiplier) {
+        String traitId = effect.get("trait").getAsString();
+        String operation = effect.get("operation").getAsString();
+        String scope = effect.has("scope") ? effect.get("scope").getAsString() : "item";
+        for (RefinementStatAdapter adapter : ADAPTERS) {
+            if (!safelySupportsTrait(adapter, workingCopy, traitId, operation, scope, effect)) continue;
+            adapter.applyTrait(workingCopy, effect.deepCopy(), multiplier);
+            return;
+        }
+        throw new IllegalStateException("没有装备适配器可应用特性: " + traitId);
+    }
+
     private static boolean safelySupportsNumeric(RefinementStatAdapter adapter, ItemStack stack, String statId) {
         try {
             return adapter.supportsNumeric(stack, statId);

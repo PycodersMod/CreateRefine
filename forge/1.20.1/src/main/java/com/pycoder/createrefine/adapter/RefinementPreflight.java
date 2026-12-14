@@ -29,6 +29,7 @@ public final class RefinementPreflight {
         ArrayList<String> issues = new ArrayList<>();
         validateNonNegativeNumber(definition, "critical_numeric_multiplier", issues);
         validateNonNegativeNumber(definition, "critical_trait_multiplier", issues);
+        validateDestruction(definition, issues);
         for (String key : NUMERIC_ARRAYS) inspectNumericArray(stack, definition, key, issues);
         for (String key : TRAIT_ARRAYS) inspectTraitArray(stack, definition, key, issues);
         return new Result(issues.isEmpty(), issues);
@@ -139,6 +140,20 @@ public final class RefinementPreflight {
     private static void validateNonNegativeNumber(JsonObject object, String key, List<String> issues) {
         Double value = requiredFiniteNumber(object, key, "配方", issues);
         if (value != null && value < 0.0) issues.add("配方." + key + " 不能为负数");
+    }
+
+    private static void validateDestruction(JsonObject definition, List<String> issues) {
+        JsonElement element = definition.get("destruction");
+        if (element == null || !element.isJsonObject()) {
+            issues.add("destruction 必须是对象");
+            return;
+        }
+        JsonElement type = element.getAsJsonObject().get("type");
+        if (type == null || !type.isJsonPrimitive() || !type.getAsJsonPrimitive().isString()) {
+            issues.add("destruction.type 必须是字符串");
+        } else if (!"delete".equals(type.getAsString())) {
+            issues.add("当前不支持 destruction.type=" + type.getAsString());
+        }
     }
 
     public record Result(boolean ready, List<String> issues) {
