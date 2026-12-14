@@ -30,6 +30,7 @@ public final class RefinementPreflight {
         validateNonNegativeNumber(definition, "critical_numeric_multiplier", issues);
         validateNonNegativeNumber(definition, "critical_trait_multiplier", issues);
         validateDestruction(definition, issues);
+        issues.addAll(RefinementFeePolicy.inspect(stack, definition));
         for (String key : NUMERIC_ARRAYS) inspectNumericArray(stack, definition, key, issues);
         for (String key : TRAIT_ARRAYS) inspectTraitArray(stack, definition, key, issues);
         return new Result(issues.isEmpty(), issues);

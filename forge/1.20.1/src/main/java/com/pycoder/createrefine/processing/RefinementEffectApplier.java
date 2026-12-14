@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.pycoder.createrefine.adapter.RefinementPreflight;
+import com.pycoder.createrefine.adapter.RefinementFeePolicy;
 import com.pycoder.createrefine.adapter.RefinementStatAdapters;
 import com.pycoder.createrefine.config.ConfiguredRefinement;
 import com.pycoder.createrefine.probability.RefinementOutcome;
@@ -32,7 +33,7 @@ public final class RefinementEffectApplier {
         RefinementOutcome outcome = evaluation.outcome().orElseThrow();
         if (outcome == RefinementOutcome.DESTROYED) return Result.destroyed(outcome);
 
-        ItemStack workingCopy = source.copy();
+        ItemStack workingCopy = source.copyWithCount(1);
         JsonObject definition = refinement.definition();
         try {
             switch (outcome) {
@@ -49,6 +50,7 @@ public final class RefinementEffectApplier {
                 case MISS -> { }
                 case DESTROYED -> throw new IllegalStateException("destroyed outcome should not create an output");
             }
+            RefinementFeePolicy.apply(workingCopy, definition);
         } catch (RuntimeException exception) {
             return Result.rejected("装备适配器应用效果失败: " + exception.getMessage());
         }

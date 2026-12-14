@@ -26,7 +26,8 @@ public final class RefinementAttemptService {
         if (input == null || input.isEmpty()) return Evaluation.rejected(List.of("输入装备为空"));
         if (random == null) return Evaluation.rejected(List.of("随机源为空"));
 
-        List<RefinementPreflight.Candidate> candidates = config.preflightMatchingInput(input);
+        ItemStack inputSnapshot = input.copy();
+        List<RefinementPreflight.Candidate> candidates = config.preflightMatchingInput(inputSnapshot);
         if (candidates.isEmpty()) return Evaluation.rejected(List.of("没有标签匹配的 CR 配方"));
 
         ArrayList<String> rejectedCandidates = new ArrayList<>();
@@ -38,12 +39,12 @@ public final class RefinementAttemptService {
             }
 
             ConfiguredRefinement refinement = candidate.refinement();
-            int misses = RefinementHistory.consecutiveMisses(input, refinement.id());
+            int misses = RefinementHistory.consecutiveMisses(inputSnapshot, refinement.id());
             var probability = refinement.probability();
             RefinementOutcome outcome = RefinementOutcomePolicy.roll(
                     probability.success(), probability.failure(), misses, probability.maxMisses(),
                     probability.criticalChance(), probability.destructionChance(), random);
-            return new Evaluation(Optional.of(refinement), Optional.of(outcome), Optional.of(input.copy()),
+            return new Evaluation(Optional.of(refinement), Optional.of(outcome), Optional.of(inputSnapshot),
                     misses, List.of());
         }
         return Evaluation.rejected(rejectedCandidates.isEmpty()
