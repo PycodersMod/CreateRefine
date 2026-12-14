@@ -3,6 +3,7 @@ package com.pycoder.createrefine.probability;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.pycoder.createprobabilitytuning.config.ProbabilityCurve;
+import com.pycoder.createprobabilitytuning.probability.FormulaValidator;
 
 /** CR-specific conditional chances layered on CPT's shared success/failure curves. */
 public record RefinementProbabilityConfig(ProbabilityCurve success,
@@ -14,6 +15,19 @@ public record RefinementProbabilityConfig(ProbabilityCurve success,
         validateChance(criticalChance, "c");
         validateChance(destructionChance, "d");
         if (maxMisses < 0) throw new IllegalArgumentException("max_n 不能为负数");
+        validateFormula(success, "success_probability", maxMisses);
+        validateFormula(failure, "failure_probability", maxMisses);
+    }
+
+    private static void validateFormula(ProbabilityCurve curve, String key, int maxN) {
+        if (!curve.isContinuous()) return;
+        FormulaValidator.Result result = new FormulaValidator().validate(curve.formula(), maxN);
+        if (!result.valid()) {
+            String reason = result.diagnostics().stream()
+                    .map(diagnostic -> diagnostic.message())
+                    .findFirst().orElse("无效公式");
+            throw new IllegalArgumentException("probability." + key + ": " + reason);
+        }
     }
 
     public static RefinementProbabilityConfig fromRecipe(JsonObject recipe) {
