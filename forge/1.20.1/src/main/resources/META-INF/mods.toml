@@ -34,6 +34,6 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="createprobabilitytuning"
 mandatory=true
-versionRange="[1.0.0,)"
+versionRange="[1.0.0,2.0.0)"
 ordering="AFTER"
 side="BOTH"
