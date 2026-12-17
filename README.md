@@ -23,7 +23,7 @@
 
 ## 依赖与构建
 
-目标环境为 Minecraft 1.20.1、Forge 47.x、Create 6.0.8、Java 17。运行时必须安装 CPT 1.0.0 或兼容版本；CR 不把 CPT 类打包进自身 JAR。
+目标环境为 Minecraft 1.20.1、Forge 47.x、Create 6.0.8、Java 17。运行时必须安装 CPT 1.x；CR 当前针对 CPT 1.0.0 编译，Forge 依赖范围限制为 `[1.0.0,2.0.0)`，且不把 CPT 类打包进自身 JAR。
 
 先构建 CPT，默认要求两个仓库为同级目录：
 
